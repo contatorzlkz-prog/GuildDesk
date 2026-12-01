@@ -1,0 +1,281 @@
+export component MainWindow inherits Window {
+    title: "GuildDesk";
+    width: 1120px;
+    height: 720px;
+    min-width: 900px;
+    min-height: 600px;
+    background: #0b0e14;
+
+    in-out property <string> status-text: "Desconectado";
+    callback connect-clicked();
+
+    HorizontalLayout {
+        spacing: 0px;
+
+        // Compact server rail.
+        Rectangle {
+            width: 68px;
+            background: #090c12;
+
+            VerticalLayout {
+                alignment: start;
+                spacing: 14px;
+                padding-top: 18px;
+
+                Rectangle {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 13px;
+                    background: #536dfe;
+
+                    VerticalLayout {
+                        alignment: center;
+                        Text {
+                            text: "G";
+                            color: #ffffff;
+                            font-size: 20px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                        }
+                    }
+                }
+
+                Rectangle { height: 1px; background: #252b38; }
+
+                Rectangle {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 12px;
+                    background: #1b2230;
+                    Text {
+                        text: "D";
+                        color: #c9d1e1;
+                        font-size: 15px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 12px;
+                    background: #121722;
+                    border-width: 1px;
+                    border-color: #252d3b;
+                    Text {
+                        text: "+";
+                        color: #8e9bb0;
+                        font-size: 22px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        // Main navigation.
+        Rectangle {
+            width: 228px;
+            background: #111620;
+
+            VerticalLayout {
+                spacing: 10px;
+                padding-top: 20px;
+                padding-right: 14px;
+                padding-left: 14px;
+
+                Text {
+                    text: "GUILDDESK";
+                    color: #f1f4fa;
+                    font-size: 15px;
+                    font-weight: 700;
+                }
+                Text {
+                    text: "DISCORD COMPANION";
+                    color: #68758a;
+                    font-size: 9px;
+                    font-weight: 700;
+                }
+
+                Rectangle { height: 14px; }
+                Text { text: "WORKSPACE"; color: #68758a; font-size: 10px; font-weight: 700; }
+
+                Rectangle {
+                    height: 38px;
+                    border-radius: 6px;
+                    background: #202b40;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        padding-left: 10px;
+                        alignment: center;
+                        Text { text: "▦"; color: #9fb2ff; font-size: 16px; }
+                        Text { text: "Visão geral"; color: #e5eaff; font-size: 13px; }
+                    }
+                }
+                Rectangle {
+                    height: 38px;
+                    border-radius: 6px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        padding-left: 10px;
+                        alignment: center;
+                        Text { text: "◈"; color: #8290a7; font-size: 16px; }
+                        Text { text: "Servidores"; color: #a8b2c4; font-size: 13px; }
+                    }
+                }
+                Rectangle {
+                    height: 38px;
+                    border-radius: 6px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        padding-left: 10px;
+                        alignment: center;
+                        Text { text: "⚙"; color: #8290a7; font-size: 15px; }
+                        Text { text: "Configurações"; color: #a8b2c4; font-size: 13px; }
+                    }
+                }
+
+                Rectangle { height: 1px; background: #252d3b; }
+                Text { text: "CONTA"; color: #68758a; font-size: 10px; font-weight: 700; }
+                Text { text: "Aguardando conexão"; color: #8490a4; font-size: 12px; }
+
+                Rectangle {
+                    background: #171f2c;
+                    border-radius: 8px;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 5px;
+                        Text { text: "Integração oficial"; color: #dce4f2; font-size: 12px; font-weight: 600; }
+                        Text {
+                            text: "OAuth2 com permissões explícitas. Sem token de usuário ou automação de conta pessoal.";
+                            color: #8997ad;
+                            font-size: 10px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: #252d3b; }
+            }
+        }
+
+        // Main content.
+        Rectangle {
+            background: #0e121a;
+
+            VerticalLayout {
+                spacing: 0px;
+
+                Rectangle {
+                    height: 60px;
+                    background: #101620;
+                    HorizontalLayout {
+                        padding-left: 26px;
+                        padding-right: 26px;
+                        alignment: center;
+                        Text { text: "Visão geral"; color: #f0f3fa; font-size: 15px; font-weight: 600; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text { text: "INTEGRAÇÃO NÃO CONECTADA"; color: #8793a8; font-size: 9px; font-weight: 700; }
+                    }
+                }
+
+                VerticalLayout {
+                    padding: 34px;
+                    spacing: 16px;
+
+                    Text {
+                        text: "Seu Discord, em uma janela mais leve.";
+                        color: #f3f5fb;
+                        font-size: 27px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: "Um companion desktop em Rust. Começamos pelo login autorizado e pelos dados que a API permite acessar.";
+                        color: #9aa6b9;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+
+                    Rectangle { height: 6px; }
+
+                    Rectangle {
+                        background: #151d2a;
+                        border-color: #283448;
+                        border-width: 1px;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 22px;
+                            spacing: 12px;
+                            Text { text: "Conecte sua conta"; color: #edf1f9; font-size: 17px; font-weight: 600; }
+                            Text {
+                                text: "A autorização inicial solicitará somente identify e guilds: perfil básico e lista dos servidores em que você está.";
+                                color: #9ca9bd;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+                            Rectangle { height: 5px; }
+                            Rectangle {
+                                width: 176px;
+                                height: 42px;
+                                background: #536dfe;
+                                border-radius: 7px;
+                                Text {
+                                    text: "Conectar Discord";
+                                    color: #ffffff;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => { root.connect-clicked(); }
+                                }
+                            }
+                            Text {
+                                text: root.status-text;
+                                color: #a9b7cf;
+                                font-size: 11px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        background: #111823;
+                        border-color: #222d3d;
+                        border-width: 1px;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 10px;
+                            Text { text: "O que a primeira versão poderá fazer"; color: #e9edf6; font-size: 14px; font-weight: 600; }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "01"; color: #8fa4ff; font-size: 11px; font-weight: 700; }
+                                Text { text: "Mostrar seu perfil autorizado"; color: #c3ccda; font-size: 12px; }
+                            }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "02"; color: #8fa4ff; font-size: 11px; font-weight: 700; }
+                                Text { text: "Listar seus servidores e seus ícones"; color: #c3ccda; font-size: 12px; }
+                            }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "03"; color: #8fa4ff; font-size: 11px; font-weight: 700; }
+                                Text { text: "Conectar funções de bot autorizadas separadamente"; color: #c3ccda; font-size: 12px; }
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "Mensagens, membros e eventos de canais dependem de um bot instalado e das permissões necessárias no servidor.";
+                        color: #77859a;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}
