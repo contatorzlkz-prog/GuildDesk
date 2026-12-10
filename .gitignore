@@ -1,4 +1,5 @@
 # Cargo build output
+dist/
 debug
 target
 

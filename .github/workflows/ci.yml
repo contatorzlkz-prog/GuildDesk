@@ -14,12 +14,25 @@ jobs:
   windows-x64:
     runs-on: windows-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          # Fetch the branch or PR ref, not the event SHA as a synthetic ref.
-          ref: ${{ github.event.pull_request.head.sha || github.ref }}
-          fetch-depth: 1
+      # This repository uses Git SHA-256 objects. actions/checkout currently
+      # initializes SHA-1 locally, so download the source archive via REST.
+      - name: Download source snapshot
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $headers = @{
+            Authorization = "Bearer $env:GH_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $archiveUrl = "https://api.github.com/repos/$env:GH_REPOSITORY/tarball/$env:SOURCE_SHA"
+          Invoke-WebRequest -Uri $archiveUrl -Headers $headers -OutFile "source.tar.gz"
+          tar -xzf source.tar.gz --strip-components=1
+          Remove-Item source.tar.gz
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
