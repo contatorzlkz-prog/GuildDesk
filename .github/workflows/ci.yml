@@ -1,20 +1,62 @@
-name: Rust CI
+name: GuildDesk Windows
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  check-windows:
+  windows-x64:
     runs-on: windows-latest
     steps:
-      - name: Check out repository
+      - name: Check out source
         uses: actions/checkout@v4
+        with:
+          # Fetch the branch or PR ref, not the event SHA as a synthetic ref.
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          fetch-depth: 1
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
 
-      - name: Check application and optional Discord API
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check Rust application and Discord API
         run: cargo check --all-targets --features discord-api --jobs 2
+
+      - name: Run tests
+        run: cargo test --all-targets --features discord-api --jobs 1
+
+      - name: Build native Windows executable
+        run: cargo build --release --features discord-api --jobs 1
+
+      - name: Package Windows application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $package = "dist/GuildDesk"
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          Copy-Item "target/release/guilddesk.exe" "$package/GuildDesk.exe"
+          Copy-Item "README.md" "$package/README.md"
+          Copy-Item "LICENSE" "$package/LICENSE"
+          Copy-Item ".env.example" "$package/.env.example"
+          Copy-Item "run-windows.bat" "$package/run-windows.bat"
+          New-Item -ItemType Directory -Force -Path "$package/docs" | Out-Null
+          Copy-Item "docs/API_SCOPE.md" "$package/docs/API_SCOPE.md"
+          Compress-Archive -Path "$package/*" -DestinationPath "dist/GuildDesk-Windows-x64.zip" -Force
+
+      - name: Upload Windows executable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GuildDesk-Windows-x64
+          path: dist/GuildDesk-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
