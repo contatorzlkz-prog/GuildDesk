@@ -52,8 +52,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     window.set_update_button_text("Preparando...".into());
                 }
 
-                thread::spawn(move || {
-                    match updater::download_and_prepare(&update, &executable) {
+                thread::spawn(
+                    move || match updater::download_and_prepare(&update, &executable) {
                         Ok(()) => std::process::exit(0),
                         Err(error) => {
                             let _ = slint::invoke_from_event_loop(move || {
@@ -65,12 +65,11 @@ pub fn run() -> Result<(), slint::PlatformError> {
                                 }
                             });
                         }
-                    }
-                });
-            } else if let Some(window) = weak.upgrade() {
-                window.set_update_status(
-                    "Não foi possível localizar o executável instalado.".into(),
+                    },
                 );
+            } else if let Some(window) = weak.upgrade() {
+                window
+                    .set_update_status("Não foi possível localizar o executável instalado.".into());
             }
             return;
         }
@@ -162,9 +161,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
             let weak = polling_weak.clone();
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(window) = weak.upgrade() {
-                    window.set_update_status(
-                        format!("Nova compilação disponível ({short}).").into(),
-                    );
+                    window
+                        .set_update_status(format!("Nova compilação disponível ({short}).").into());
                     window.set_update_button_text("Baixar e instalar".into());
                 }
             });

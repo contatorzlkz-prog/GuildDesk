@@ -8,13 +8,13 @@ O GuildDesk é distribuído como executável Windows. Você não precisa instala
 
 1. Baixe o pacote Windows na página [Releases](https://github.com/contatorzlkz-prog/GuildDesk/releases).
 2. Extraia a pasta para um local do seu usuário, como Documentos ou Downloads.
-3. Abra `GuildDesk.exe`.
+3. Abra GuildDesk.exe.
 
 ## Atualizações automáticas
 
 O GuildDesk consulta a publicação mais recente do GitHub ao iniciar e novamente a cada 15 minutos. Quando encontra uma compilação nova, mostra um aviso dentro da janela e habilita **Baixar e instalar**.
 
-O atualizador baixa o novo executável, confere o SHA-256, fecha o GuildDesk, substitui somente o `GuildDesk.exe), tenta iniciar a nova versão e mantém uma cópia de recuperação caso ela não abra.
+O atualizador baixa o executável novo, confere o SHA-256, fecha o GuildDesk, substitui somente o arquivo principal, tenta iniciar a versão nova e mantém uma cópia de recuperação caso ela não abra.
 
 As compilações são geradas pelo GitHub Actions a cada alteração na branch `main`. Você não precisa compilar novamente no seu computador para receber atualizações.
 
@@ -22,7 +22,7 @@ As compilações são geradas pelo GitHub Actions a cada alteração na branch `
 
 1. Crie uma aplicação no [Discord Developer Portal](https://discord.com/developers/applications).
 2. Copie o **Application ID / Client ID** público.
-3. Na mesma pasta de `GuildDesk.exe`, crie um arquivo `.env`:
+3. Na mesma pasta de GuildDesk.exe, crie um arquivo .env:
 
 ```env
 DISCORD_CLIENT_ID=SEU_APPLICATION_ID
@@ -34,7 +34,7 @@ Não coloque Client Secret, token de bot ou token de usuário nesse arquivo.
 
 ## Compilação
 
-A compilação é feita automaticamente pelo GitHub Actions a cada alteração aprovada na branch `main`. O script `INSTALAR-TUDO.bat` existe apenas para quem deseja compilar o código-fonte localmente.
+A compilação é feita automaticamente pelo GitHub Actions a cada alteração aprovada na branch `main`. O script INSTALAR-TUDO.bat existe apenas para quem deseja compilar o código-fonte localmente.
 
 ## Segurança
 
