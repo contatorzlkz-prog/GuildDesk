@@ -8,14 +8,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-x64:
     runs-on: windows-latest
     steps:
-      # This repository uses Git SHA-256 objects. actions/checkout currently
-      # initializes SHA-1 locally, so download the source archive via REST.
+      # This repository uses Git SHA-256 objects. Download the source archive
+      # instead of initializing a SHA-1 checkout.
       - name: Download source snapshot
         shell: pwsh
         env:
@@ -49,7 +49,18 @@ jobs:
         run: cargo test --all-targets --features discord-api --jobs 1
 
       - name: Build native Windows executable
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+          GUILDDESK_BUILD_SHA: ${{ github.sha }}
         run: cargo build --release --features discord-api --jobs 1
+
+      - name: Check the executable can initialize its window
+        shell: pwsh
+        run: |
+          & "target/release/guilddesk.exe" --self-check
+          if ($LASTEXITCODE -ne 0) {
+            throw "O GuildDesk.exe falhou no teste de inicialização da janela."
+          }
 
       - name: Package Windows application
         shell: pwsh
@@ -62,10 +73,12 @@ jobs:
           Copy-Item "LICENSE" "$package/LICENSE"
           Copy-Item ".env.example" "$package/.env.example"
           Copy-Item "run-windows.bat" "$package/run-windows.bat"
-          Copy-Item "build-windows.bat" "$package/build-windows.bat"
           Copy-Item "INSTALAR-TUDO.bat" "$package/INSTALAR-TUDO.bat"
           New-Item -ItemType Directory -Force -Path "$package/docs" | Out-Null
           Copy-Item "docs/API_SCOPE.md" "$package/docs/API_SCOPE.md"
+          $hash = (Get-FileHash "target/release/guilddesk.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Path "dist/GuildDesk.exe.sha256" -Value $hash -NoNewline -Encoding ascii
+          Copy-Item "target/release/guilddesk.exe" "dist/GuildDesk.exe"
           Compress-Archive -Path "$package/*" -DestinationPath "dist/GuildDesk-Windows-x64.zip" -Force
 
       - name: Upload Windows executable package
@@ -75,3 +88,20 @@ jobs:
           path: dist/GuildDesk-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish automatic update
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          gh release delete continuous --cleanup-tag --yes
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Nenhuma publicação anterior para substituir."
+          }
+          $notes = "Commit: $env:GITHUB_SHA"
+          gh release create continuous "dist/GuildDesk.exe" "dist/GuildDesk.exe.sha256" --title "GuildDesk - atualização contínua" --notes $notes --target $env:GITHUB_SHA --prerelease
+          if ($LASTEXITCODE -ne 0) {
+            throw "Não foi possível publicar a atualização contínua."
+          }

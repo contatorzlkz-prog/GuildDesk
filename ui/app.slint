@@ -7,7 +7,10 @@ export component MainWindow inherits Window {
     background: #0b0e14;
 
     in-out property <string> status-text: "Desconectado";
+    in-out property <string> update-status: "Verificando atualizações...";
+    in-out property <string> update-button-text: "Verificar atualizações";
     callback connect-clicked();
+    callback update-clicked();
 
     HorizontalLayout {
         spacing: 0px;
@@ -274,6 +277,46 @@ export component MainWindow inherits Window {
                         color: #77859a;
                         font-size: 10px;
                         wrap: word-wrap;
+                    }
+
+                    Rectangle { height: 1px; background: #252d3b; }
+
+                    HorizontalLayout {
+                        spacing: 14px;
+                        alignment: center;
+
+                        VerticalLayout {
+                            spacing: 4px;
+                            Text {
+                                text: root.update-status;
+                                color: #9ca9bd;
+                                font-size: 11px;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: "Atualizações distribuídas automaticamente pelo GitHub.";
+                                color: #66758b;
+                                font-size: 9px;
+                            }
+                        }
+
+                        Rectangle {
+                            width: 176px;
+                            height: 40px;
+                            background: #2454a6;
+                            border-radius: 7px;
+                            Text {
+                                text: root.update-button-text;
+                                color: #ffffff;
+                                font-size: 11px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => { root.update-clicked(); }
+                            }
+                        }
                     }
                 }
             }

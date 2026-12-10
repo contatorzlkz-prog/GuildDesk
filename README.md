@@ -1,56 +1,44 @@
 # GuildDesk
 
-Aplicativo desktop nativo para Windows, desenvolvido em **Rust + Slint**. O GuildDesk usa somente as APIs oficiais do Discord e permissões autorizadas.
+Aplicativo desktop nativo para Windows, desenvolvido em **Rust + Slint**.
 
-GuildDesk não é um cliente modificado do Discord. Não usa token copiado de usuário, endpoint privado nem automação de self-bot.
+## Baixar e usar
 
-## Baixar e abrir
+O GuildDesk é distribuído como executável Windows. Você não precisa instalar Rust, Visual Studio, VS Code ou ferramentas de compilação para usar o aplicativo.
 
-O pacote Windows final conterá o programa já compilado como `GuildDesk.exe`. Para usar o executável pronto, não será necessário instalar Rust, Build Tools, Visual Studio ou VS Code.
+1. Baixe o pacote Windows na página [Releases](https://github.com/contatorzlkz-prog/GuildDesk/releases).
+2. Extraia a pasta para um local do seu usuário, como Documentos ou Downloads.
+3. Abra `GuildDesk.exe`.
 
-## Preparar o ambiente para compilar o código
+## Atualizações automáticas
 
-Se você baixou o código-fonte ou quer compilar uma versão por conta própria, dê dois cliques em **`INSTALAR-TUDO.bat`** dentro da pasta do projeto.
+O GuildDesk consulta a publicação mais recente do GitHub ao iniciar. Quando encontra uma compilação nova, mostra um aviso dentro da janela e habilita **Baixar e instalar**.
 
-O instalador verifica o computador e prepara automaticamente o que estiver faltando:
+O atualizador baixa o novo executável, confere o SHA-256, fecha o GuildDesk, substitui somente o `GuildDesk.exe), tenta iniciar a nova versão e mantém uma cópia de recuperação caso a nova versão não abra.
 
-- Rust e a toolchain MSVC para Windows x64.
-- Microsoft C++ Build Tools (somente os componentes de compilação, sem o editor Visual Studio).
-- Windows SDK necessário para o linker e as bibliotecas do Windows.
-- Compila o projeto em modo release e cria o executável e o ZIP em `dist/`.
-
-O Windows pode pedir autorização de administrador para instalar os componentes. É necessário ter internet e espaço livre para baixar as ferramentas. Não feche a janela durante a instalação.
-
-O erro `link.exe not found` é tratado automaticamente: o instalador prepara o linker MSVC antes de compilar.
-
-### Compilar manualmente
-
-Depois que as ferramentas estiverem instaladas, execute `build-windows.bat`. A compilação usa um job por vez para reduzir o uso de memória.
+As compilações são geradas pelo GitHub Actions a cada alteração na branch `main`. Você não precisa compilar novamente no seu computador para receber atualizações.
 
 ## Configuração do Discord
 
 1. Crie uma aplicação no [Discord Developer Portal](https://discord.com/developers/applications).
 2. Copie o **Application ID / Client ID** público.
-3. Na mesma pasta de `GuildDesk.exe`, crie um arquivo chamado `.env` com:
+3. Na mesma pasta de `GuildDesk.exe`, crie um arquivo `.env`:
 
 ```env
 DISCORD_CLIENT_ID=SEU_APPLICATION_ID
 ```
 
-O aplicativo também aceita a variável de ambiente `DISCORD_CLIENT_ID`. A configuração lê apenas esse campo e valida que ele contenha números.
+Não coloque Client Secret, token de bot ou token de usuário nesse arquivo.
 
-**Importante:** a conexão OAuth2 ainda não está implementada nesta versão. O botão de conexão apenas verifica se o Client ID foi configurado. Não coloque Client Secret, token de bot ou token de usuário no arquivo.
+**Status da integração:** o login OAuth2 ainda está em desenvolvimento. O botão de conexão atual verifica se o Client ID foi configurado; ainda não realiza a autorização completa.
 
-## Escopo da integração
+## Compilação
 
-O primeiro fluxo OAuth2 planejado usa somente:
+A compilação é feita automaticamente pelo GitHub Actions a cada alteração aprovada na branch `main). O script `INSTALAR-TUDO.bat` existe apenas para quem deseja compilar o código-fonte localmente.
 
-- `identify` — perfil básico da conta autorizada.
-- `guilds` — lista de servidores dos quais a conta participa.
+## Segurança
 
-Esses escopos não liberam histórico de canais nem envio de mensagens como usuário. Mensagens e eventos em tempo real dependem de um bot instalado separadamente no servidor, com as permissões e intents necessárias.
-
-Consulte [docs/API_SCOPE.md](docs/API_SCOPE.md) para os limites da integração.
+GuildDesk usa somente APIs oficiais do Discord e permissões autorizadas. Não é um cliente modificado, não usa token de usuário e não automatiza uma conta pessoal.
 
 ## Licença
 
