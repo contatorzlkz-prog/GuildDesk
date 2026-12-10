@@ -36,6 +36,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         .unwrap_or("development")
         .to_owned();
     let executable = std::env::current_exe().ok();
+    let click_build_id = build_id.clone();
 
     window.on_update_clicked(move || {
         let available = update_state
@@ -76,7 +77,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
 
         let weak = update_weak.clone();
         let state = Arc::clone(&update_state);
-        let build = build_id.clone();
+        let build = click_build_id.clone();
         if let Some(window) = weak.upgrade() {
             window.set_update_status("Verificando a versão publicada no GitHub...".into());
             window.set_update_button_text("Verificando...".into());
