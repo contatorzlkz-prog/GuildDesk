@@ -1,44 +1,31 @@
 # GuildDesk
 
-Aplicativo desktop nativo para Windows, desenvolvido em **Rust + Slint**. O objetivo é oferecer uma interface complementar ao Discord usando somente APIs oficiais e permissões autorizadas.
+Aplicativo desktop nativo para Windows, desenvolvido em **Rust + Slint**. O GuildDesk usa somente as APIs oficiais do Discord e permissões autorizadas.
 
 GuildDesk não é um cliente modificado do Discord. Não usa token copiado de usuário, endpoint privado nem automação de self-bot.
 
-## Aplicativo Windows
+## Baixar e abrir
 
-O projeto gera um executável nativo:
+O pacote Windows final conterá o programa já compilado como `GuildDesk.exe`. Para usar o executável pronto, não será necessário instalar Rust, Build Tools, Visual Studio ou VS Code.
 
-- **Arquivo:** `GuildDesk.exe`
-- **Plataforma de build:** Windows 10/11 x64
-- **Interface:** Slint
-- **Backend:** Rust
+## Preparar o ambiente para compilar o código
 
-Cada execução bem-sucedida do workflow [GuildDesk Windows](https://github.com/contatorzlkz-prog/GuildDesk/actions/workflows/ci.yml) gera o pacote `GuildDesk-Windows-x64.zip`. Abra a execução mais recente, vá até **Artifacts** e baixe `GuildDesk-Windows-x64`. Extraia o ZIP e abra `GuildDesk.exe`.
+Se você baixou o código-fonte ou quer compilar uma versão por conta própria, dê dois cliques em **`INSTALAR-TUDO.bat`** dentro da pasta do projeto.
 
-O executável não precisa de VS Code. Para usar o pacote pronto, não é necessário instalar Rust ou Cargo.
+O instalador verifica o computador e prepara automaticamente o que estiver faltando:
 
-## Compilar no Windows
+- Rust e a toolchain MSVC para Windows x64.
+- Microsoft C++ Build Tools (somente os componentes de compilação, sem o editor Visual Studio).
+- Windows SDK necessário para o linker e as bibliotecas do Windows.
+- Compila o projeto em modo release e cria o executável e o ZIP em `dist/`.
 
-Para compilar a partir do código-fonte, instale Rust stable pelo [site oficial](https://www.rust-lang.org/tools/install) e execute:
+O Windows pode pedir autorização de administrador para instalar os componentes. É necessário ter internet e espaço livre para baixar as ferramentas. Não feche a janela durante a instalação.
 
-```bat
-build-windows.bat
-```
+O erro `link.exe not found` é tratado automaticamente: o instalador prepara o linker MSVC antes de compilar.
 
-O script compila em modo release com um job por vez e gera:
+### Compilar manualmente
 
-```
-dist/
-  GuildDesk/
-    GuildDesk.exe
-    README.md
-    LICENSE
-    .env.example
-    run-windows.bat
-  GuildDesk-Windows-x64.zip
-```
-
-Também é possível iniciar o app pelo `run-windows.bat`. Se o executável já estiver ao lado do script, ele abre diretamente; se ainda não existir, o script chama a compilação release.
+Depois que as ferramentas estiverem instaladas, execute `build-windows.bat`. A compilação usa um job por vez para reduzir o uso de memória.
 
 ## Configuração do Discord
 
@@ -54,7 +41,7 @@ O aplicativo também aceita a variável de ambiente `DISCORD_CLIENT_ID`. A confi
 
 **Importante:** a conexão OAuth2 ainda não está implementada nesta versão. O botão de conexão apenas verifica se o Client ID foi configurado. Não coloque Client Secret, token de bot ou token de usuário no arquivo.
 
-## Próxima etapa de integração
+## Escopo da integração
 
 O primeiro fluxo OAuth2 planejado usa somente:
 
@@ -64,27 +51,6 @@ O primeiro fluxo OAuth2 planejado usa somente:
 Esses escopos não liberam histórico de canais nem envio de mensagens como usuário. Mensagens e eventos em tempo real dependem de um bot instalado separadamente no servidor, com as permissões e intents necessárias.
 
 Consulte [docs/API_SCOPE.md](docs/API_SCOPE.md) para os limites da integração.
-
-## Estrutura do projeto
-
-```
-Cargo.toml
-build.rs
-build-windows.bat
-run-windows.bat
-docs/
-  API_SCOPE.md
-src/
-  main.rs
-  app.rs
-  config.rs
-  discord/
-    mod.rs
-    api.rs
-    models.rs
-ui/
-  app.slint
-```
 
 ## Licença
 

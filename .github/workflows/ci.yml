@@ -62,6 +62,8 @@ jobs:
           Copy-Item "LICENSE" "$package/LICENSE"
           Copy-Item ".env.example" "$package/.env.example"
           Copy-Item "run-windows.bat" "$package/run-windows.bat"
+          Copy-Item "build-windows.bat" "$package/build-windows.bat"
+          Copy-Item "INSTALAR-TUDO.bat" "$package/INSTALAR-TUDO.bat"
           New-Item -ItemType Directory -Force -Path "$package/docs" | Out-Null
           Copy-Item "docs/API_SCOPE.md" "$package/docs/API_SCOPE.md"
           Compress-Archive -Path "$package/*" -DestinationPath "dist/GuildDesk-Windows-x64.zip" -Force

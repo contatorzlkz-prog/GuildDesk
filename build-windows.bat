@@ -1,13 +1,19 @@
 @echo off
-setlocal
+setlocal EnableExtensions
 cd /d "%~dp0"
 
-where cargo >nul 2>nul
+where cargo >nul 2>&1
 if errorlevel 1 (
-    echo Rust/Cargo nao encontrado. Instale Rust stable pelo site oficial:
-    echo https://www.rust-lang.org/tools/install
-    pause
-    exit /b 1
+    echo Rust nao encontrado. Abrindo o instalador automatico...
+    call "%~dp0INSTALAR-TUDO.bat"
+    exit /b %ERRORLEVEL%
+)
+
+where link.exe >nul 2>&1
+if errorlevel 1 (
+    echo O linker MSVC nao foi encontrado. Abrindo o instalador automatico...
+    call "%~dp0INSTALAR-TUDO.bat"
+    exit /b %ERRORLEVEL%
 )
 
 echo Compilando GuildDesk para Windows x64...
@@ -25,6 +31,7 @@ copy /y "README.md" "dist\GuildDesk\README.md" >nul
 copy /y "LICENSE" "dist\GuildDesk\LICENSE" >nul
 copy /y ".env.example" "dist\GuildDesk\.env.example" >nul
 copy /y "run-windows.bat" "dist\GuildDesk\run-windows.bat" >nul
+copy /y "INSTALAR-TUDO.bat" "dist\GuildDesk\INSTALAR-TUDO.bat" >nul
 if not exist "dist\GuildDesk\docs" mkdir "dist\GuildDesk\docs"
 copy /y "docs\API_SCOPE.md" "dist\GuildDesk\docs\API_SCOPE.md" >nul
 
@@ -39,4 +46,4 @@ if errorlevel 1 (
 echo.
 echo Executavel: dist\GuildDesk\GuildDesk.exe
 echo Pacote:     dist\GuildDesk-Windows-x64.zip
-pause
+exit /b 0
