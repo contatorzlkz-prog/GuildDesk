@@ -23,7 +23,7 @@ pub struct AvailableUpdate {
 fn client() -> Result<Client, String> {
     Client::builder()
         .user_agent(concat!("GuildDesk/", env!("CARGO_PKG_VERSION")))
-        .timeout(Duration::from_secs(90))
+        .timeout(Duration::from_secs(120))
         .build()
         .map_err(|error| format!("Não foi possível preparar a conexão: {error}"))
 }
@@ -72,7 +72,9 @@ pub fn check_for_update(current_build: &str) -> Result<Option<AvailableUpdate>, 
             .as_str()
             .ok_or_else(|| format!("O link de {name} está ausente."))?;
         if !url.starts_with(ASSET_PREFIX) {
-            return Err(format!("O link de {name} não pertence ao GitHub Releases oficial."));
+            return Err(format!(
+                "O link de {name} não pertence ao GitHub Releases oficial."
+            ));
         }
         Ok(url.to_owned())
     };
@@ -136,7 +138,9 @@ pub fn download_and_prepare(
     let actual = sha256_file(&downloaded)?;
     if actual != expected {
         let _ = fs::remove_file(&downloaded);
-        return Err("A verificação de integridade falhou. O arquivo baixado foi descartado.".to_owned());
+        return Err(
+            "A verificação de integridade falhou. O arquivo baixado foi descartado.".to_owned(),
+        );
     }
 
     let script_path: PathBuf = update_dir.join("GuildDesk-Updater.ps1");
@@ -158,7 +162,9 @@ pub fn download_and_prepare(
         .arg(current_executable)
         .arg(&downloaded)
         .spawn()
-        .map_err(|error| format!("Não foi possível iniciar o instalador da atualização: {error}"))?;
+        .map_err(|error| {
+            format!("Não foi possível iniciar o instalador da atualização: {error}")
+        })?;
 
     Ok(())
 }
@@ -166,8 +172,8 @@ pub fn download_and_prepare(
 fn sha256_file(path: &Path) -> Result<String, String> {
     use std::io::Read;
 
-    let mut file =
-        File::open(path).map_err(|error| format!("Não foi possível verificar o download: {error}"))?;
+    let mut file = File::open(path)
+        .map_err(|error| format!("Não foi possível verificar o download: {error}"))?;
     let mut hasher = Sha256::new();
     let mut buffer = [0_u8; 64 * 1024];
     loop {
@@ -184,39 +190,38 @@ fn sha256_file(path: &Path) -> Result<String, String> {
 
 const INSTALL_SCRIPT: &str = r#"
 param(
-    [int]$ProcessId,
+    [int]$OldProcessId,
     [string]$Target,
     [string]$Replacement
 )
 $ErrorActionPreference = 'Stop'
 $backup = "$Target.previous"
 try {
-    Wait-Process -Id $ProcessId -Timeout 60 -ErrorAction SilentlyContinue
-    if (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue) {
+    Wait-Process -Id $OldProcessId -Timeout 60 -ErrorAction SilentlyContinue
+    if (Get-Process -Id $OldProcessId -ErrorAction SilentlyContinue) {
         throw 'O GuildDesk ainda está em execução.'
     }
 
     if (Test-Path $backup) { Remove-Item $backup -Force }
     Move-Item -LiteralPath $Target -Destination $backup -Force
-    try {
-        Move-Item -LiteralPath $Replacement -Destination $Target -Force
-        $started = Start-Process -FilePath $Target -PassThru
-        Start-Sleep -Seconds 5
-        if ($started.HasExited) {
-            throw 'A nova versão encerrou durante a inicialização.'
-        }
-        Remove-Item $backup -Force
+    Move-Item -LiteralPath $Replacement -Destination $Target -Force
+
+    $started = Start-Process -FilePath $Target -PassThru
+    Start-Sleep -Seconds 5
+    if ($started.HasExited) {
+        throw 'A nova versão encerrou durante a inicialização.'
     }
-    catch {
-        if (Test-Path $Target) { Remove-Item $Target -Force }
-        if (Test-Path $backup) {
-            Move-Item -LiteralPath $backup -Destination $Target -Force
-            Start-Process -FilePath $Target
-        }
-        throw
-    }
+
+    Remove-Item $backup -Force -ErrorAction SilentlyContinue
 }
 catch {
+    if (Test-Path $backup) {
+        if (Test-Path $Target) { Remove-Item $Target -Force }
+        Move-Item -LiteralPath $backup -Destination $Target -Force
+    }
+    if (Test-Path $Target) {
+        Start-Process -FilePath $Target
+    }
     Add-Content -LiteralPath (Join-Path $env:TEMP 'GuildDesk-update-error.log') -Value $_.Exception.Message
 }
 "#;

@@ -2,6 +2,7 @@ use crate::{config::AppConfig, updater};
 use std::{
     sync::{Arc, Mutex},
     thread,
+    time::Duration,
 };
 
 slint::include_modules!();
@@ -57,13 +58,19 @@ pub fn run() -> Result<(), slint::PlatformError> {
                         Err(error) => {
                             let _ = slint::invoke_from_event_loop(move || {
                                 if let Some(window) = weak.upgrade() {
-                                    window.set_update_status(format!("Falha na atualização: {error}").into());
+                                    window.set_update_status(
+                                        format!("Falha na atualização: {error}").into(),
+                                    );
                                     window.set_update_button_text("Tentar novamente".into());
                                 }
                             });
                         }
                     }
                 });
+            } else if let Some(window) = weak.upgrade() {
+                window.set_update_status(
+                    "Não foi possível localizar o executável instalado.".into(),
+                );
             }
             return;
         }
@@ -83,16 +90,24 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     match result {
                         Ok(Some(update)) => {
                             let short = update.commit.chars().take(7).collect::<String>();
-                            *state.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(update);
-                            window.set_update_status(format!("Nova compilação disponível ({short}).").into());
+                            *state
+                                .lock()
+                                .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(update);
+                            window.set_update_status(
+                                format!("Nova compilação disponível ({short}).").into(),
+                            );
                             window.set_update_button_text("Baixar e instalar".into());
                         }
                         Ok(None) => {
-                            window.set_update_status("Você já está usando a compilação publicada mais recente.".into());
+                            window.set_update_status(
+                                "Você já está usando a compilação publicada mais recente.".into(),
+                            );
                             window.set_update_button_text("Verificar novamente".into());
                         }
                         Err(error) => {
-                            window.set_update_status(format!("Não foi possível verificar atualizações: {error}").into());
+                            window.set_update_status(
+                                format!("Não foi possível verificar atualizações: {error}").into(),
+                            );
                             window.set_update_button_text("Tentar novamente".into());
                         }
                     }
@@ -103,9 +118,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
 
     let startup_weak = window.as_weak();
     let startup_state = Arc::clone(&pending_update);
-    let startup_build = option_env!("GUILDDESK_BUILD_SHA")
-        .unwrap_or("development")
-        .to_owned();
+    let startup_build = build_id.clone();
     thread::spawn(move || {
         let result = updater::check_for_update(&startup_build);
         let _ = slint::invoke_from_event_loop(move || {
@@ -113,9 +126,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 match result {
                     Ok(Some(update)) => {
                         let short = update.commit.chars().take(7).collect::<String>();
-                        *startup_state.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) =
-                            Some(update);
-                        window.set_update_status(format!("Nova compilação disponível ({short}).").into());
+                        *startup_state
+                            .lock()
+                            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(update);
+                        window.set_update_status(
+                            format!("Nova compilação disponível ({short}).").into(),
+                        );
                         window.set_update_button_text("Baixar e instalar".into());
                     }
                     Ok(None) => {
@@ -123,12 +139,36 @@ pub fn run() -> Result<(), slint::PlatformError> {
                         window.set_update_button_text("Verificar atualizações".into());
                     }
                     Err(_) => {
-                        window.set_update_status("Não foi possível consultar atualizações agora.".into());
+                        window.set_update_status(
+                            "Não foi possível consultar atualizações agora.".into(),
+                        );
                         window.set_update_button_text("Tentar novamente".into());
                     }
                 }
             }
         });
+    });
+
+    let polling_weak = window.as_weak();
+    let polling_state = Arc::clone(&pending_update);
+    let polling_build = build_id.clone();
+    thread::spawn(move || loop {
+        thread::sleep(Duration::from_secs(15 * 60));
+        if let Ok(Some(update)) = updater::check_for_update(&polling_build) {
+            let short = update.commit.chars().take(7).collect::<String>();
+            *polling_state
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(update);
+            let weak = polling_weak.clone();
+            let _ = slint::invoke_from_event_loop(move || {
+                if let Some(window) = weak.upgrade() {
+                    window.set_update_status(
+                        format!("Nova compilação disponível ({short}).").into(),
+                    );
+                    window.set_update_button_text("Baixar e instalar".into());
+                }
+            });
+        }
     });
 
     window.run()

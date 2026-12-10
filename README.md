@@ -12,9 +12,9 @@ O GuildDesk é distribuído como executável Windows. Você não precisa instala
 
 ## Atualizações automáticas
 
-O GuildDesk consulta a publicação mais recente do GitHub ao iniciar. Quando encontra uma compilação nova, mostra um aviso dentro da janela e habilita **Baixar e instalar**.
+O GuildDesk consulta a publicação mais recente do GitHub ao iniciar e novamente a cada 15 minutos. Quando encontra uma compilação nova, mostra um aviso dentro da janela e habilita **Baixar e instalar**.
 
-O atualizador baixa o novo executável, confere o SHA-256, fecha o GuildDesk, substitui somente o `GuildDesk.exe), tenta iniciar a nova versão e mantém uma cópia de recuperação caso a nova versão não abra.
+O atualizador baixa o novo executável, confere o SHA-256, fecha o GuildDesk, substitui somente o `GuildDesk.exe), tenta iniciar a nova versão e mantém uma cópia de recuperação caso ela não abra.
 
 As compilações são geradas pelo GitHub Actions a cada alteração na branch `main`. Você não precisa compilar novamente no seu computador para receber atualizações.
 
@@ -34,7 +34,7 @@ Não coloque Client Secret, token de bot ou token de usuário nesse arquivo.
 
 ## Compilação
 
-A compilação é feita automaticamente pelo GitHub Actions a cada alteração aprovada na branch `main). O script `INSTALAR-TUDO.bat` existe apenas para quem deseja compilar o código-fonte localmente.
+A compilação é feita automaticamente pelo GitHub Actions a cada alteração aprovada na branch `main`. O script `INSTALAR-TUDO.bat` existe apenas para quem deseja compilar o código-fonte localmente.
 
 ## Segurança
 
