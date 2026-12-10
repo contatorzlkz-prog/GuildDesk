@@ -1,4 +1,3 @@
 fn main() {
-    slint_build::compile("ui/app.slint")
-        .expect("Could not compile the Slint interface");
+    slint_build::compile("ui/app.slint").expect("Could not compile the Slint interface");
 }

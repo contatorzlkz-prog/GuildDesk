@@ -21,10 +21,7 @@ impl DiscordApi {
     }
 
     /// Fetches the basic profile. Requires the OAuth2 identify scope.
-    pub async fn current_user(
-        &self,
-        access_token: &str,
-    ) -> Result<DiscordUser, reqwest::Error> {
+    pub async fn current_user(&self, access_token: &str) -> Result<DiscordUser, reqwest::Error> {
         self.http
             .get(format!("{API_BASE}/users/@me"))
             .bearer_auth(access_token)
